@@ -29,8 +29,9 @@ class ServeIIIFFileController {
       foreach ($media_info as $media_item) {
         $media_id = $media_item["target_id"];
         $media = Media::load($media_id);
-        // Skip deleted media and media types without a media use.
-        if (!$media || !$media->hasField('field_media_use')) {
+        // Skip deleted media, media types without a media use, and media the
+        // current user may not view.
+        if (!$media || !$media->hasField('field_media_use') || !$media->access('view')) {
           continue;
         }
         $media_use = $media->get('field_media_use')->getValue();
