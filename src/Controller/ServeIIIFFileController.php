@@ -59,7 +59,7 @@ class ServeIIIFFileController {
       }
 
     }
-    catch (Exception $e) {
+    catch (\Exception $e) {
       \Drupal::logger('serve_iiif_file')->notice("Unable to get IIIF Manifest file");
     }
 
