@@ -29,12 +29,16 @@ class ServeIIIFFileController {
       foreach ($media_info as $media_item) {
         $media_id = $media_item["target_id"];
         $media = Media::load($media_id);
+        // Skip deleted media and media types without a media use.
+        if (!$media || !$media->hasField('field_media_use')) {
+          continue;
+        }
         $media_use = $media->get('field_media_use')->getValue();
 
         foreach ($media_use as $media_user_term_id) {
           $term_id = $media_user_term_id["target_id"];
           $term = Term::load($term_id);
-          $term_name = $term->label();
+          $term_name = $term ? $term->label() : NULL;
 
           if ($term_name == "IIIF Manifest") {
             $manifest_media_id = $media_id;
@@ -49,13 +53,17 @@ class ServeIIIFFileController {
 
       if ($manifest_media_id != "None") {
         $file_id = $media->get('field_media_file')->target_id;
-        $file = File::load($file_id);
+        $file = $file_id ? File::load($file_id) : NULL;
 
-        $file_uri = $file->getFileUri();
-        $stream_wrapper_manager = \Drupal::service('stream_wrapper_manager')->getViaUri($file_uri);
-        $file_path = $stream_wrapper_manager->realpath();
+        if ($file) {
+          $file_uri = $file->getFileUri();
+          $stream_wrapper_manager = \Drupal::service('stream_wrapper_manager')->getViaUri($file_uri);
+          $file_path = $stream_wrapper_manager->realpath();
 
-        $file_contents = file_get_contents($file_path);
+          if ($file_path && is_file($file_path)) {
+            $file_contents = file_get_contents($file_path);
+          }
+        }
       }
 
     }
